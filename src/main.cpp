@@ -115,7 +115,7 @@ void bod(int x, int y, int z)
 	const double rotatedY = xAfterY * sin(radiansZ) + yAfterX * cos(radiansZ);
 
 	//	glVertex2i(static_cast<int>(rotatedX*200/(500-zAfterY)) +640,static_cast<int>(rotatedY*200/(500-zAfterY)) +360);
-	glVertex3f(x, y, z);
+	glVertex3f(x, y, z+1);
 }
 /*
  *
@@ -130,12 +130,16 @@ void bod(int x, int y, int z)
 
 float alpha = 0;
 
+
 void render(double dt)
 {
+
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
+
+
 	glTranslated(0,0,-10);
-	glRotated(alpha,0,1,0);
+	glRotated(alpha,1,1,0);
 	alpha += 1;
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
@@ -173,10 +177,47 @@ void render(double dt)
 
 	glEnd();
 
+	GLfloat vertices[]=
+	{
+		1,1,1,
+		1,-1,1,
+		-1,-1,1,
+		-1,1,1,
 
-	glBegin(GL_QUADS);
-	glColor3f(0, 0, 0);
-	glVertex3f(1,1,1);
+		1,1,-1,
+		1,-1,-1,
+		-1,-1,-1,
+		-1,1,-1,
+
+		1,1,1,
+		1,1,-1,
+		1,-1,-1,
+		1,-1,1,
+
+		-1,1,1,
+		-1,1,-1,
+		-1,-1,-1,
+		-1,-1,1,
+
+		1,-1,1,
+		1,-1,-1,
+		-1,-1,-1,
+		-1,-1,1,
+
+		1,1,1,
+		1,1,-1,
+		-1,1,-1,
+		-1,1,1,
+
+
+
+	};
+	GLint indices[]=
+	{
+		0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,
+	};
+	/*
+glVertex3f(1,1,1);
 	glVertex3f(1,-1,1);
 	glVertex3f(-1,-1,1);
 	glVertex3f(-1,1,1);
@@ -213,6 +254,55 @@ void render(double dt)
 	glVertex3f(1,1,-1);
 	glVertex3f(-1,1,-1);
 	glVertex3f(-1,1,1);
+*/
+	GLfloat colors[] =
+	{
+		0,0,0,
+		0,0,0,
+		0,0,0,
+		0,0,0,
+
+		0,0,1,
+		0,0,1,
+		0,0,1,
+		0,0,1,
+
+		0.5,0.5,0,
+		0.5,0.5,0,
+		0.5,0.5,0,
+		0.5,0.5,0,
+
+		1,0,0,
+		1,0,0,
+		1,0,0,
+		1,0,0,
+
+		0,1,0,
+		0,1,0,
+		0,1,0,
+		0,1,0,
+
+		1,0,1,
+		1,0,1,
+		1,0,1,
+		1,0,1,
+
+
+
+	};
+
+
+	glEnableClientState(GL_VERTEX_ARRAY);
+	glEnableClientState(GL_COLOR_ARRAY);
+
+	glVertexPointer(3, GL_FLOAT, 0, vertices);
+	glColorPointer(3, GL_FLOAT, 0, colors);
+	glDrawElements(GL_QUADS,sizeof(indices)/sizeof(indices[0]),GL_UNSIGNED_INT,indices);
+
+	glDisableClientState(GL_COLOR_ARRAY);
+	glDisableClientState(GL_VERTEX_ARRAY);
+
+
 
 			/*
 			bod(1,1,1);
