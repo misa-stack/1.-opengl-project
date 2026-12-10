@@ -398,20 +398,23 @@ void render(double dt)
 	//glRotated(0,1,1,0);
 	float x = 5.6/16;
 	float y = 2.7/9;
-glTranslated(i,2.7,-10);
+	glTranslated(-5.7,2.7,-10);
 
 
-//while
+	//while
 
-if(i < x*16*2 && roh==0)
-{
-glTranslated(i,0,0);
-i= i + x;
-}
-
-
+	if(i < x*16*2 && t==0)
+	{
+		glTranslated(i,t,0);
+		i= i + x;
+	}
+	if(i == x*16*2 && t < y*9*2)
+	{
+		glTranslated(i,t,0);
+		t=t - y;
+	}
 	//uz/celkem*uhel
-/*
+	/*
 		switch (i)
 		case 1:
 
