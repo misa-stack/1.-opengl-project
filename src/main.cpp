@@ -8,7 +8,8 @@
 #include "../src_utils/utils.h"
 
 using namespace std;
-
+int direction = 1;
+float speed = 1;
 GLFWwindow * glfw_window = NULL;
 bool keep_running = true;
 
@@ -22,6 +23,23 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 	{
 		keep_running = false;
+	}
+	if(key == GLFW_KEY_R && action == GLFW_PRESS)
+	{
+		direction = direction *-1;
+	}
+	if(key == GLFW_KEY_UP && action == GLFW_PRESS)
+	{
+
+		speed -= 0.2;
+		if(speed < 0)
+			speed = 0.1;
+	}
+	if(key == GLFW_KEY_DOWN && action == GLFW_PRESS)
+	{
+		speed += 0.2;
+		if(speed>2 )
+			speed=2;
 	}
 }
 
@@ -171,6 +189,7 @@ GLfloat colors[] =
 };
 void init()
 {
+
 	/* Barva pozadí */
 	glClearColor(0.1, 0.1, 0.15, 1);
 
@@ -245,11 +264,11 @@ glVertex3f(1,1,1);
 
 	    void main()
 	    {
-		float dist_from_center = length(vec2(0.5, 0.5) - uv) / (sqrt(2) * 0.5);
+		float dist_from_center = max(abs(uv.x - 0.5), abs(uv.y - 0.5)); //length(vec2(0.5, 0.5) - uv) / (sqrt(2) * 0.5);
 		float wave_coef = sin(dist_from_center * 6.28 * 10 + angle / 360.0 * 6.28 * 4) / 2.0 + 0.5;
 		wave_coef *= wave_coef;
 
-		gl_FragColor = vec4(color*5 * wave_coef + (1.0 - color) * (0.4 - wave_coef), 1);
+		gl_FragColor = vec4(color*5 * wave_coef + (1.0 - color) * (0.24 - wave_coef), 1);
 	    }
 	)###";
 
@@ -263,12 +282,12 @@ glVertex3f(1,1,1);
 	glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &res);
 	if(res == 0)
 	{
-	    int len;
-	    char msg[1024];
-	    glGetShaderInfoLog(vertex_shader, 1024, &len, msg);
+		int len;
+		char msg[1024];
+		glGetShaderInfoLog(vertex_shader, 1024, &len, msg);
 
-	    cout << "Shader compilation error:" << endl;
-	    cout << msg << endl;
+		cout << "Shader compilation error:" << endl;
+		cout << msg << endl;
 	}
 
 	/* Potom zkompilujeme fragment shader. */
@@ -279,12 +298,12 @@ glVertex3f(1,1,1);
 	glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &res);
 	if(res == 0)
 	{
-	    int len;
-	    char msg[1024];
-	    glGetShaderInfoLog(fragment_shader, 1024, &len, msg);
+		int len;
+		char msg[1024];
+		glGetShaderInfoLog(fragment_shader, 1024, &len, msg);
 
-	    cout << "Shader compilation error:" << endl;
-	    cout << msg << endl;
+		cout << "Shader compilation error:" << endl;
+		cout << msg << endl;
 	}
 
 
@@ -298,12 +317,12 @@ glVertex3f(1,1,1);
 	glGetProgramiv(shader_program, GL_LINK_STATUS, &res);
 	if(res == 0)
 	{
-	    int len;
-	    char msg[1024];
-	    glGetProgramInfoLog(shader_program, 1024, &len, msg);
+		int len;
+		char msg[1024];
+		glGetProgramInfoLog(shader_program, 1024, &len, msg);
 
-	    cout << "Shader linking error:" << endl;
-	    cout << msg << endl;
+		cout << "Shader linking error:" << endl;
+		cout << msg << endl;
 	}
 
 	glValidateProgram(shader_program);
@@ -311,12 +330,12 @@ glVertex3f(1,1,1);
 
 	if(res == 0)
 	{
-	    int len;
-	    char msg[1024];
-	    glGetProgramInfoLog(shader_program, 1024, &len, msg);
+		int len;
+		char msg[1024];
+		glGetProgramInfoLog(shader_program, 1024, &len, msg);
 
-	    cout << "Shader validation error:" << endl;
-	    cout << msg << endl;
+		cout << "Shader validation error:" << endl;
+		cout << msg << endl;
 	}
 
 
@@ -362,16 +381,51 @@ void bod(int x, int y, int z)
 */
 
 //cx+ r*sin(0)
-
+//int x = 10t -5;
+float i =0;
+float t =0;
+int roh=0;
 float alpha = 0;
 void render(double dt)
 {
 
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
+	float translatedx =(4*cos(alpha/(20*speed)))*direction;
+	float translatedy = 2*sin(alpha/(10*speed))*direction;
+	float translatedz =-10 +2*cos(alpha/(5*speed))*direction;
+	//glTranslated(translatedx,translatedy,translatedz);
+	//glRotated(0,1,1,0);
+	float x = 5.6/16;
+	float y = 2.7/9;
+glTranslated(i,2.7,-10);
 
-	glTranslated(4*cos(alpha/20),2*sin(alpha/10),-10);
-	glRotated(alpha*5,1,1,0);
+
+//while
+
+if(i < x*16*2 && roh==0)
+{
+glTranslated(i,0,0);
+i= i + x;
+}
+
+
+	//uz/celkem*uhel
+/*
+		switch (i)
+		case 1:
+
+			break;
+		case 2:
+
+			break;
+		case 3:
+
+			break;
+		case 4:
+
+			break;
+*/
 	alpha += 1;
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
@@ -382,7 +436,7 @@ void render(double dt)
 	//glMatrixMode(GL_MODELVIEW);
 	//glRotated(0.99,0,0,0);
 	//glLoadIdentity();
-/*
+	/*
 	glBegin(GL_LINE_STRIP);
 	int r = 200;
 	int x = 640;
@@ -440,10 +494,10 @@ glEnd();
 	location = glGetUniformLocation(shader_program, "angle");
 
 	/* A potom do ni pošleme hodnotu z C++ proměnné. */
-	glUniform1f(location+500, alpha*10);
+	glUniform1f(location, alpha*10);
 
 
-			/*
+	/*
 			bod(1,1,1);
 			bod(-1,1,1);
 			bod(-1,-1,1);
@@ -540,7 +594,7 @@ int main()
 	 *
 	 *
 	 *
-*/
+	*/
 	
 	glfwDestroyWindow(glfw_window);
 	glfw_window = NULL;
