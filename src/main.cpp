@@ -408,10 +408,10 @@ void render(double dt)
 	if(i < x*16*2 )
 	{
 		if(t >= 0 ){
+			t=0;
 			i= i + x;
 			angley =i/(16*2*x)*90;
-			glTranslated(i,t,0);
-			glRotated(angley,0,1,0);
+
 
 		}
 	}
@@ -420,8 +420,6 @@ void render(double dt)
 		if(t > -y*9*2)
 		{
 		angley =90+(-t/(9*2*y))*90;
-		glTranslated(i,t,0);
-		glRotated(angley,0,1,0);
 
 		t=t - y;
 		}
@@ -432,22 +430,21 @@ void render(double dt)
 		{
 			i= i - x;
 			angley =180+(1-i/(16*2*x))*90;
-			glTranslated(i,t,0);
-			glRotated(angley,0,1,0);
+
 		}
 	}
 	if (t < y*9*2 && t !=0 )
 	{
 		if(i < 0 ){
-		glTranslated(i,t,0);
 		angley =270+(1+t/(16*2*x))*90;
 
-		glRotated(angley,0,1,0);
+
 
 		t=t + y;
 		}
 	}
-
+glTranslated(i,t,0);
+glRotated(angley,0,1,0);
 
 	//if
 /*
@@ -518,6 +515,7 @@ glEnd();
 	glVertexPointer(3, GL_FLOAT, 0, vertices);
 	glColorPointer(3, GL_FLOAT, 0, colors);
 	glTexCoordPointer(2,GL_FLOAT,0,uvs);
+
 
 	glUseProgram(shader_program);
 
