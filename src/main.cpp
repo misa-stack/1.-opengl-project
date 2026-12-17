@@ -32,8 +32,8 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 	{
 
 		speed -= 0.2;
-		if(speed < 0.1f)
-			speed = 0.1f;
+		if(speed < 0)
+			speed = 0.1;
 	}
 	if(key == GLFW_KEY_DOWN && action == GLFW_PRESS)
 	{
@@ -57,7 +57,7 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 {
 	if (glfw_window) return false;
 	if (!glfwInit()) return false;
-	
+
 	glfwSetErrorCallback(glfw_error_callback);
 
 	if(core)
@@ -73,22 +73,22 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 		glfwTerminate();
 		return false;
 	}
-	
+
 	cout << "GLFW " << glfwGetVersionString() << endl;
-	
+
 	glfwSetKeyCallback(glfw_window, glfw_key_callback);
 	glfwSetMouseButtonCallback(glfw_window, glfw_mouse_click_callback);
 	glfwSetCursorPosCallback(glfw_window, glfw_mouse_move_callback);
-	
+
 	glfwMakeContextCurrent(glfw_window);
-	
+
 	if (vsync) glfwSwapInterval(1); // <-- VSYNC on
-	
+
 	cout << "OpenGL version: " << glGetString(GL_VERSION) << endl;
 	cout << "Renderer: " << glGetString(GL_RENDERER) << endl;
 	cout << "Vendor: " << glGetString(GL_VENDOR) << endl;
 	cout << "Shading language: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << endl;
-	
+
 	// load OpenGL functions using GLEW
 	if (glewInit() != GLEW_OK)
 	{
@@ -96,9 +96,9 @@ bool createWindow(int width, int height, string title, bool vsync, bool core = t
 		glfw_window = NULL;
 		glfwTerminate();
 	}
-	
+
 	cout << "GLEW" << endl;
-	
+
 	return true;
 }
 unsigned int shader_program;
@@ -197,7 +197,7 @@ void init()
 	glLoadIdentity();
 	makeFrustum(45, 1280.0 / 720, 0.1, 1000);
 
-
+	glTranslated(-5.7,2.7,-10);
 
 	/*
 glVertex3f(1,1,1);
@@ -382,60 +382,92 @@ void bod(int x, int y, int z)
 
 //cx+ r*sin(0)
 //int x = 10t -5;
+float i =0;
+float t =0;
+float angley = 0;
+float anglex =0;
 float alpha = 0;
-double distanceTravelled = 0;
-
 void render(double dt)
 {
+
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
+	float translatedx =(4*cos(alpha/(20*speed)))*direction;
+	float translatedy = 2*sin(alpha/(10*speed))*direction;
+	float translatedz =-10 +2*cos(alpha/(5*speed))*direction;
+	//glTranslated(translatedx,translatedy,translatedz);
+	//glRotated(0,1,1,0);
+	float x = 5.6/16;
+	float y = 2.7/9;
 
-	const double width = 11.2;
-	const double height = 5.4;
-	const double perimeter = 2 * (width + height);
 
-	// Distance along the rectangle, independent of FPS.
-	distanceTravelled = fmod(distanceTravelled + direction * 10.0 * dt / speed, perimeter);
-	if (distanceTravelled < 0)
-		distanceTravelled += perimeter;
 
-	double x, y, angle;
-	if (distanceTravelled < width)
+	//while
+
+
+	if(i < x*16*2 )
 	{
-		// Top left -> top right
-		double t = distanceTravelled / width;
-		x = -width / 2 + width * t;
-		y = height / 2;
-		angle = 90 * t;
+		if(t >= 0 ){
+			i= i + x;
+			angley =i/(16*2*x)*90;
+			glTranslated(i,t,0);
+			glRotated(angley,0,1,0);
+
+		}
 	}
-	else if (distanceTravelled < width + height)
+	if(i >= x*16*2)
 	{
-		// Top right -> bottom right
-		double t = (distanceTravelled - width) / height;
-		x = width / 2;
-		y = height / 2 - height * t;
-		angle = 90 + 90 * t;
+		if(t > -y*9*2)
+		{
+		angley =90+(-t/(9*2*y))*90;
+		glTranslated(i,t,0);
+		glRotated(angley,0,1,0);
+
+		t=t - y;
+		}
 	}
-	else if (distanceTravelled < 2 * width + height)
+	if (t <= -y*9*2)
 	{
-		// Bottom right -> bottom left
-		double t = (distanceTravelled - width - height) / width;
-		x = width / 2 - width * t;
-		y = -height / 2;
-		angle = 180 + 90 * t;
+		if(i > 0)
+		{
+			i= i - x;
+			angley =180+(1-i/(16*2*x))*90;
+			glTranslated(i,t,0);
+			glRotated(angley,0,1,0);
+		}
 	}
-	else
+	if (t < y*9*2 && t !=0 )
 	{
-		// Bottom left -> top left
-		double t = (distanceTravelled - 2 * width - height) / height;
-		x = -width / 2;
-		y = -height / 2 + height * t;
-		angle = 270 + 90 * t;
+		if(i < 0 ){
+		glTranslated(i,t,0);
+		angley =270+(1+t/(16*2*x))*90;
+
+		glRotated(angley,0,1,0);
+
+		t=t + y;
+		}
 	}
 
-	// Translate first, then rotate around the cube's own center.
-	glTranslated(x, y, -11.2);
-	glRotated(-angle, 0, 0, 1);
+
+	//if
+/*
+	//uz/celkem*uhel
+
+		switch (i)
+		case 1:
+
+			break;
+		case 2:
+
+			break;
+		case 3:
+
+			break;
+		case 4:
+
+			break;
+*/
+
 
 	alpha += 1;
 	glDepthFunc(GL_LEQUAL);
@@ -556,9 +588,9 @@ glEnd();
 int main()
 {
 	if(!createWindow(1280, 720, "OpenGL", true, false)) return -1;
-	
+
 	init();
-	
+
 	/* Hlavní smyčka */
 	double delta = 0;
 	double old_time = glfwGetTime();
@@ -569,30 +601,30 @@ int main()
 	{
 		// process input
 		glfwPollEvents();
-		
+
 		// render frame
 		glClearColor(255,255,255,0);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		render(delta);
 		glfwSwapBuffers(glfw_window);
-		
+
 		// measure how long it took
 		double new_time = glfwGetTime();
 		delta = new_time - old_time;
 		old_time = new_time;
-		
+
 		ticks++;
 		total_time += delta;
-		
+
 		if(delta > max_delta)
 			max_delta = delta;
-		
+
 		// write out FPS
 		if(total_time > 3.0)
 		{
 			double fps = ticks / total_time;
 			cout << "FPS: " << fps << " (" << (total_time / ticks * 100) << " ms), max " << (max_delta * 100) << " ms" << endl;
-			
+
 			total_time = 0;
 			ticks = 0;
 			max_delta = 0;
@@ -606,12 +638,12 @@ int main()
 	 *
 	 *
 	*/
-	
+
 	glfwDestroyWindow(glfw_window);
 	glfw_window = NULL;
-	
+
 	glfwTerminate();
-	
+
 	cout << "Finished." << endl;
 	return 0;
 }
