@@ -32,8 +32,8 @@ void glfw_key_callback(GLFWwindow * window, int key, int scancode, int action, i
 	{
 
 		speed -= 0.2;
-		if(speed < 0)
-			speed = 0.1;
+		if(speed < 0.1f)
+			speed = 0.1f;
 	}
 	if(key == GLFW_KEY_DOWN && action == GLFW_PRESS)
 	{
@@ -382,53 +382,61 @@ void bod(int x, int y, int z)
 
 //cx+ r*sin(0)
 //int x = 10t -5;
-float i =0;
-float t =0;
-int roh=0;
 float alpha = 0;
+double distanceTravelled = 0;
+
 void render(double dt)
 {
-
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	float translatedx =(4*cos(alpha/(20*speed)))*direction;
-	float translatedy = 2*sin(alpha/(10*speed))*direction;
-	float translatedz =-10 +2*cos(alpha/(5*speed))*direction;
-	//glTranslated(translatedx,translatedy,translatedz);
-	//glRotated(0,1,1,0);
-	float x = 5.6/16;
-	float y = 2.7/9;
-	glTranslated(-5.7,2.7,-10);
 
+	const double width = 11.2;
+	const double height = 5.4;
+	const double perimeter = 2 * (width + height);
 
-	//while
+	// Distance along the rectangle, independent of FPS.
+	distanceTravelled = fmod(distanceTravelled + direction * 10.0 * dt / speed, perimeter);
+	if (distanceTravelled < 0)
+		distanceTravelled += perimeter;
 
-	if(i < x*16*2 && t==0)
+	double x, y, angle;
+	if (distanceTravelled < width)
 	{
-		glTranslated(i,t,0);
-		i= i + x;
+		// Top left -> top right
+		double t = distanceTravelled / width;
+		x = -width / 2 + width * t;
+		y = height / 2;
+		angle = 90 * t;
 	}
-	if(i == x*16*2 && t < y*9*2)
+	else if (distanceTravelled < width + height)
 	{
-		glTranslated(i,t,0);
-		t=t - y;
+		// Top right -> bottom right
+		double t = (distanceTravelled - width) / height;
+		x = width / 2;
+		y = height / 2 - height * t;
+		angle = 90 + 90 * t;
 	}
-	//uz/celkem*uhel
-	/*
-		switch (i)
-		case 1:
+	else if (distanceTravelled < 2 * width + height)
+	{
+		// Bottom right -> bottom left
+		double t = (distanceTravelled - width - height) / width;
+		x = width / 2 - width * t;
+		y = -height / 2;
+		angle = 180 + 90 * t;
+	}
+	else
+	{
+		// Bottom left -> top left
+		double t = (distanceTravelled - 2 * width - height) / height;
+		x = -width / 2;
+		y = -height / 2 + height * t;
+		angle = 270 + 90 * t;
+	}
 
-			break;
-		case 2:
+	// Translate first, then rotate around the cube's own center.
+	glTranslated(x, y, -11.2);
+	glRotated(-angle, 0, 0, 1);
 
-			break;
-		case 3:
-
-			break;
-		case 4:
-
-			break;
-*/
 	alpha += 1;
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
